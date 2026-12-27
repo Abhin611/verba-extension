@@ -9,6 +9,15 @@
 
 To open VERBA with the computer, add Chrome to the system's startup apps. Alt+Shift+V reopens the window.
 
+## What is in this repository
+| Folder | What it is |
+|---|---|
+| `extension`, `tests` | The current version: Gouri's December rewrite, with the P3 work on page scanning and form filling added |
+| `october-version` | The earlier version from Gagandeep's `main` branch, kept complete for reference. It is a separate extension with its own build |
+| `docs` | The project roadmap, updated on 28 December 2026 |
+
+The full history of both versions is kept. The team repository is [Gagan004tech/verba-extension](https://github.com/Gagan004tech/verba-extension).
+
 ## Commands
 | Say | Does |
 |---|---|
@@ -20,6 +29,7 @@ To open VERBA with the computer, add Chrome to the system's startup apps. Alt+Sh
 | stop / wait, or "Verba, ..." | Interrupt while VERBA is speaking |
 | Pinterest search for oranges / search for ... | Searches the site you are on |
 | search the web for ... | Web search |
+| the code is 4 8 2 9 1 3 / get the code from Gmail | Reads a one-time code back, then enters it after a yes |
 | log me in | Fills a saved user name, email and password on that website only |
 | enter email as ... and password as ... | Dictates a log in |
 | what is on this page / read the instructions (on a PDF) | Reads the document |
