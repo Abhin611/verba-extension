@@ -12,14 +12,17 @@ const inject = (tabId, allFrames) => within(5000, chrome.scripting.executeScript
 // Video controls go to every frame, as players are often embedded.
 const EVERY_FRAME = ['media', 'skip_ad'];
 
+let lastFrame = null; // where a box was last changed, for undo
 async function once(action, data, tab) {
   const frames = await inject(tab.id, true).catch(() => inject(tab.id, false));
   const send = (frameId, extra) => within(4000, chrome.tabs.sendMessage(tab.id, { action, ...data, ...extra }, { frameId })).catch(() => null);
   const split = id => String(id).split(':');
-  if (['click', 'check', 'focus', 'about'].includes(action)) {
-    const [frame, id] = split(data.id);
-    return send(Number(frame), { id });
+  if (['click', 'check', 'clear', 'focus', 'about'].includes(action)) {
+    const [frame, id] = split(data.id), result = await send(Number(frame), { id });
+    if (result && ['check', 'clear'].includes(action)) lastFrame = { tab: tab.id, frame: Number(frame) };
+    return result;
   }
+  if (action === 'undo') return lastFrame?.tab === tab.id ? send(lastFrame.frame) : null;
   if (action === 'fill') {
     const out = [];
     for (const item of data.items) {
@@ -33,6 +36,10 @@ async function once(action, data, tab) {
       // Date boxes that want another style, or only take a day chosen in their calendar.
       if (!ok && /^\d{2}\/\d{2}\/\d{4}$/.test(item.value))
         ok = await within(12000, chrome.tabs.sendMessage(tab.id, { action: 'date', id, value: item.value }, { frameId: Number(frame) })).catch(() => false) || false;
+      if (ok) {
+        lastFrame = { tab: tab.id, frame: Number(frame) };
+        await within(4000, chrome.tabs.sendMessage(tab.id, { action: 'mark', id }, { frameId: Number(frame) })).catch(() => null);
+      }
       out.push(ok);
     }
     return out;

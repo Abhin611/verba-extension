@@ -61,6 +61,7 @@ All paths are inside `extension/`.
 | skills/clicking.js | Numbers, clicking, confirmation before risky buttons |
 | skills/websites.js | Opening websites, web search, site search, YouTube |
 | skills/finding.js | "Take me to the page that does ..." |
+| skills/boxes.js | Undo, tick, clear, go to a box, reset or submit the form, find the file box |
 | skills/forms.js | Guided form filling and typing |
 | skills/private-fill.js | Filling saved personal and bank details, and lock |
 | skills/login.js | Saved or dictated log ins |

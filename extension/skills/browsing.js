@@ -11,8 +11,17 @@ export function browsing(ctx) {
     scroll: async c => { await page('scroll', { dir: c.dir }); },
     new_tab: async () => { await chrome.tabs.create({}); speak('New tab.'); },
     close_tab: () => dialogue.confirm('Close this tab? Say yes or no.', async tab => { await chrome.tabs.remove(tab.id); speak('Closed.'); }),
+    print: async () => { speak('Opening the print window. Choose the printer yourself.'); await page('print'); },
+    bookmark: async () => {
+      const { title, url } = await activeTab();
+      const old = await chrome.bookmarks.search({ url }).catch(() => []);
+      if (old.length) return speak('This page is already bookmarked.');
+      await chrome.bookmarks.create({ title, url });
+      speak(`Bookmarked ${title}.`);
+    },
     zoom: async c => {
       const tab = await activeTab();
+      if (c.dir === 'reset') { await chrome.tabs.setZoom(tab.id, 0); return speak('Back to the normal size.'); }
       const z = await chrome.tabs.getZoom(tab.id);
       await chrome.tabs.setZoom(tab.id, Math.min(3, Math.max(0.5, z + (c.dir === 'in' ? 0.25 : -0.25))));
     },

@@ -270,3 +270,17 @@ test('boxes met on real websites', () => {
   assert.equal(keyFor('Telephone:'), 'phone');
   assert.equal(keyFor('Customer name:'), 'fullName');
 });
+
+test('commands brought over from the October version', () => {
+  const is = (said, intent, more = {}) => { const c = parse(said); assert.equal(c.intent, intent, said); for (const k in more) assert.equal(c[k], more[k], said); };
+  is('undo', 'undo'); is('undo that', 'undo'); is('undo the last fill', 'undo');
+  is('tick the terms checkbox', 'tick', { name: 'terms', on: true }); is('uncheck newsletter', 'tick', { name: 'newsletter', on: false });
+  is('clear the name field', 'clear_box', { name: 'name' }); is('empty the phone number box', 'clear_box', { name: 'phone number' });
+  is('reset the form', 'reset_form'); is('clear the form', 'reset_form'); is('submit the form', 'submit_form');
+  is('go to the email field', 'focus_box', { name: 'email' }); is('go to the search box', 'focus_search');
+  is('print this page', 'print'); is('bookmark this page', 'bookmark'); is('reset zoom', 'zoom', { dir: 'reset' });
+  is('find eligibility on this page', 'find_text', { text: 'eligibility' }); is('read the fees section', 'read_section', { name: 'fees' });
+  is('upload my resume', 'upload', { name: 'resume' });
+  // Older meanings stay.
+  is('check my gmail for the code', 'mail_code'); is('read the sections', 'headings'); is('read the instructions', 'instructions'); is('go to the page that does tax filing', 'find_page');
+});

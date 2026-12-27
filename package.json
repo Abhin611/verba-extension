@@ -1,0 +1,12 @@
+{
+  "name": "verba",
+  "version": "0.11.0",
+  "private": true,
+  "type": "module",
+  "description": "VERBA: Voice Enabled Realtime Browser Assistant. Nothing to build or install; these are shortcuts for the tests.",
+  "scripts": {
+    "test": "node --test tests/unit.test.mjs tests/codes.test.mjs",
+    "test:browser": "python tests/p3.py && python tests/e2e.py",
+    "pages": "python -m http.server 8000 -d tests/pages"
+  }
+}

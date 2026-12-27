@@ -50,7 +50,27 @@
   V.leave = leave;
   Object.assign(V.actions, {
     close_popup: closePopup,
-    check: m => { const el = byId(m.id); if (!el) return false; if (el.checked !== m.on) el.click(); return el.checked === m.on; },
+    check: m => {
+      const el = byId(m.id);
+      if (!el) return false;
+      if (el.checked !== m.on) { V.remember(el); el.click(); }
+      if (el.checked !== m.on) return false;
+      if (m.on) V.mark(el); else V.unmark(el);
+      return true;
+    },
+    mark: m => { const el = byId(m.id); if (el) V.mark(el); return !!el; },
+    undo: V.undo,
+    clear: m => { const el = byId(m.id); if (!el) return false; V.remember(el); setValue(el, ''); V.unmark(el); return el.value === ''; },
+    // Puts every form on the page back to how it was when the page opened.
+    reset: () => { const all = deep('form'); all.forEach(f => f.reset()); V.unmarkAll(); V.forget(); return all.length > 0; },
+    print: () => { setTimeout(() => window.print(), 300); return true; }, // after the answer has gone back
+    // Selects the words and returns the sentence or paragraph they are in.
+    find_text: m => {
+      if (!window.find(m.text, false, false, true)) return null;
+      const near = getSelection().anchorNode?.parentElement;
+      near?.scrollIntoView({ block: 'center' });
+      return { around: V.text(near?.closest('p, li, td, th, dd, h1, h2, h3, h4, label, a, button') || near).slice(0, 250) };
+    },
     focus: m => { const el = byId(m.id); if (!el) return false; el.scrollIntoView({ block: 'center' }); el.focus(); return true; },
     click: m => {
       const el = byId(m.id);
@@ -62,7 +82,7 @@
       if (reach === 'ok') el.click();
       return reach;
     },
-    fill: m => m.items.map(i => { const el = byId(i.id); return !!el && setValue(el, V.asDate(el, i.value)); }),
+    fill: m => m.items.map(i => { const el = byId(i.id); if (!el) return false; V.remember(el); return setValue(el, V.asDate(el, i.value)); }),
     // A moment after filling: picks the entry in a list the site drew itself, and checks that nothing was put back.
     settle: m => Promise.all(m.items.map(async i => {
       const el = byId(i.id);

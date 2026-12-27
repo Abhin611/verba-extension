@@ -1,4 +1,5 @@
 // Summaries, reading on, instructions and section headings, for web pages and PDFs.
+import { best } from '../understanding/match.js';
 import { activeTab } from '../browser/tabs.js';
 import { looksLikePdf, pdfText } from '../browser/pdf.js';
 import { sentences, summary, instructions } from '../understanding/summary.js';
@@ -60,6 +61,17 @@ export function reading(ctx) {
       const part = kept.sentences.slice(kept.at, kept.at + 4);
       kept.at += part.length;
       speak(part.join(' ') || 'That is all. Say "what is on this page" first if you have not.');
+    },
+    read_section: async c => {
+      const [name] = best(c.name, await page('headings', { all: true }), h => h, 1, 0.5);
+      if (!name) return speak(`I see no section called ${c.name}. Say "read headings" to hear what there is.`);
+      const parts = await page('section', { name }) || [];
+      keep(parts); kept.at = Math.min(4, parts.length);
+      speak(parts.length ? `${name}. ${parts.slice(0, 4).join(' ')}${parts.length > 4 ? ' Say "read more" to go on.' : ''}` : `There is nothing to read under ${name}.`);
+    },
+    find_text: async c => {
+      const found = await page('find_text', { text: c.text });
+      speak(found ? `Found it. ${found.around}` : `I do not see "${c.text}" on this page.`);
     },
     headings: async () => { const h = await page('headings'); speak(h.length ? 'Sections: ' + h.join('. ') : 'This page has no headings.'); },
   };

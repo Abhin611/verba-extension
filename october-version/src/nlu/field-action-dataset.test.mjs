@@ -119,6 +119,7 @@ const ACTION_CASES = {
   CLEAR_FIELD: ["clear the name field", "empty the phone number field"],
   RESET_FORM: ["reset the form", "clear the form"],
   FOCUS_FIELD: ["go to the email field", "focus on the password field"],
+  HELP: ["what can I say", "help"],
 };
 
 console.log(`=== ACTION DATASET: ${Object.keys(ACTION_CASES).length} intents ===\n`);

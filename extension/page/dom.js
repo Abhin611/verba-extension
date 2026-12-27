@@ -49,6 +49,53 @@
       || el.getAttribute('title') || (example(el.placeholder) ? '' : el.getAttribute('placeholder')) || (isField ? nearby(el) : '') || el.name || el.getAttribute('placeholder') || '';
     return raw.replace(/\s+/g, ' ').trim().slice(0, 120);
   };
+  // A green line shows which boxes VERBA filled. It goes when the person types there. Only a line: a new background could hide the words.
+  const lined = new Map();
+  const LINE = ['outline', 'outline-offset'];
+  const lineOn = el => (visible(el) ? el : el.labels?.[0] || el);
+  const mark = box => {
+    const el = lineOn(box);
+    if (!lined.has(el)) lined.set(el, LINE.map(p => el.style.getPropertyValue(p)));
+    el.style.setProperty('outline', '3px solid #16a34a', 'important');
+    el.style.setProperty('outline-offset', '1px', 'important');
+  };
+  const unmark = box => {
+    const el = lineOn(box), was = lined.get(el);
+    if (!was) return;
+    LINE.forEach((p, i) => { el.style.removeProperty(p); if (was[i]) el.style.setProperty(p, was[i]); });
+    lined.delete(el);
+  };
+  const unmarkAll = () => [...lined.keys()].forEach(unmark);
+  document.addEventListener('input', e => { if (e.isTrusted) unmark(e.composedPath()[0]); }, true);
+
+  // What each box held before VERBA changed it. It stays in this page and is never passed on.
+  let changes = [];
+  const chosen = el => (el.type === 'radio' ? deep('input[type=radio]').find(r => r.name === el.name && r.form === el.form && r.checked) : null);
+  const state = el => (/^(radio|checkbox)$/.test(el.type) ? el.checked : el.value);
+  const remember = el => { changes.push({ el, was: state(el), before: chosen(el) }); changes = changes.slice(-50); };
+  const forget = () => { changes = []; };
+  const undo = () => {
+    while (changes.length) {
+      const { el, was, before } = changes.pop();
+      if (!el.isConnected || state(el) === was) continue; // gone, or never really changed
+      if (el.type === 'checkbox') el.click();
+      else if (before) before.click();
+      else {
+        if (el.type === 'radio') el.checked = false; else write(el, was);
+        tell(el);
+      }
+      unmark(el);
+      return labelOf(el) || 'that box';
+    }
+    return null;
+  };
+
+  // The native setter keeps React and similar frameworks in step.
+  const write = (el, value) => {
+    const proto = { TEXTAREA: HTMLTextAreaElement, SELECT: HTMLSelectElement }[el.tagName] || HTMLInputElement;
+    Object.getOwnPropertyDescriptor(proto.prototype, 'value').set.call(el, value);
+  };
+  const tell = el => ['input', 'change'].forEach(type => el.dispatchEvent(new Event(type, { bubbles: true })));
   const setValue = (el, value) => {
     if (el.readOnly) return false;
     el.focus();
@@ -58,15 +105,10 @@
       if (!opt) return false;
       el.value = opt.value;
       value = opt.value;
-    } else {
-      // The native setter keeps React and similar frameworks in step.
-      const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-      Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, value);
-    }
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-    el.dispatchEvent(new Event('change', { bubbles: true }));
+    } else write(el, value);
+    tell(el);
     return kept(el, value);
   };
   const kept = (el, value) => el.value !== '' && plain(el.value) === plain(value);
-  Object.assign(V, { visible, text, idOf, deep, byId, labelOf, setValue, kept });
+  Object.assign(V, { visible, text, idOf, deep, byId, labelOf, setValue, kept, mark, unmark, unmarkAll, remember, forget, undo });
 })();

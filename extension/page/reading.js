@@ -24,5 +24,14 @@
       dialog: dialog ? (dialog.getAttribute('aria-label') || text(dialog.querySelector('h1, h2, h3')) || text(dialog).slice(0, 80)) : '',
       thin: sentences.join(' ').length < 500 };
   };
-  V.actions.read = read;
+  // Everything under one heading, up to the next heading of the same or a higher kind.
+  const section = m => {
+    const all = [...document.querySelectorAll('h1, h2, h3, h4, p, li, td, dd, pre')].filter(visible);
+    const from = all.findIndex(e => /^H\d$/.test(e.tagName) && text(e) === m.name);
+    if (from < 0) return [];
+    const rest = all.slice(from + 1), end = rest.findIndex(e => /^H\d$/.test(e.tagName) && e.tagName <= all[from].tagName);
+    const parts = (end < 0 ? rest : rest.slice(0, end)).filter(e => !e.querySelector('p, li, td')).map(text).filter(Boolean);
+    return parts.length ? parts : [text(all[from].nextElementSibling)].filter(Boolean);
+  };
+  Object.assign(V.actions, { read, section });
 })();

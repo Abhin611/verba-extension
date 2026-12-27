@@ -189,7 +189,56 @@ async def moves(v):
     await v.say("click next step", "Shall I go on")
     await v.say("yes", "What is your Village")
 
-GROUPS = [(pay, "pay.html"), (otp, "otp.html"), (dates, "dates.html"), (moves, "moves.html"), (split, "split.html"), (saved, "saved.html"), (typing, "types.html"), (steps, "steps.html"), (styled, "styled.html")]
+async def extras(v):
+    """Commands the October version had, brought into this one."""
+    web = v.web
+    outline = lambda i: web.evaluate(f"document.querySelector('{i}').style.outlineColor")
+    await v.say("type Asha into full name", "Typed into Full name")
+    check("a filled box gets a green line", await outline("#n") == "rgb(22, 163, 74)", await outline("#n"))
+    await v.say("type Pune into city", "Typed into City")
+    await v.say("undo", "Undid City")
+    check("undo puts back what was there", await web.input_value("#c") == "Kochi", await web.input_value("#c"))
+    check("undo removes the green line", await outline("#c") == "", await outline("#c"))
+    await v.say("undo that", "Undid Full name")
+    check("undo again goes one further back", await web.input_value("#n") == "")
+    await v.say("undo", "nothing to undo")
+    await v.say("type Asha into full name", "Typed into Full name")
+    await web.locator("#n").press("End"); await web.locator("#n").press("a")
+    check("the line goes when the person types", await outline("#n") == "", await outline("#n"))
+    await v.say("tick I agree to the terms", "Ticked I agree")
+    check("box ticked by name", await web.is_checked("#t"))
+    await v.say("undo", "Undid I agree")
+    check("a tick can be undone", not await web.is_checked("#t"))
+    await v.say("uncheck the newsletter box", "Unticked Send me the newsletter")
+    check("box unticked by name", not await web.is_checked("#w"))
+    await v.window.click("#stop") # unclear words are ignored while VERBA is still talking
+    await v.say("check the weather", "did not understand")
+    await v.say("clear the city field", "Cleared City")
+    check("box cleared", await web.input_value("#c") == "")
+    await v.say("undo", "Undid City")
+    check("clearing can be undone", await web.input_value("#c") == "Kochi")
+    await v.say("go to the city field", "You are at City")
+    check("the box has the cursor", await web.evaluate("document.activeElement.id") == "c")
+    await v.say("find nine in the morning on this page", "open from nine in the morning")
+    await v.say("find elephants on this page", "do not see")
+    got = await v.say("read the fees section", "one hundred rupees")
+    check("a section ends at the next heading of its kind", "above sixty" in got and "nine in" not in got, got)
+    await v.say("upload my photo", "choose the file")
+    await v.say("bookmark this page", "Bookmarked")
+    await v.say("print this page", "print window")
+    await asyncio.sleep(0.8) # printing starts after the answer
+    check("the page is printed", await web.title() == "printing", await web.title())
+    await v.say("reset zoom", "normal size")
+    await v.say("submit the form", "may send or change")
+    check("not sent without a yes", await web.inner_text("#done") == "")
+    await v.say("yes", "Pressed Apply for card")
+    check("sent after a yes", await web.inner_text("#done") == "sent")
+    await v.say("reset the form", "Say yes or no")
+    check("not emptied without a yes", await web.input_value("#n") != "")
+    await v.say("yes", "back to how it started")
+    check("form emptied", await web.input_value("#n") == "" and await web.input_value("#c") == "Kochi")
+
+GROUPS = [(pay, "pay.html"), (otp, "otp.html"), (dates, "dates.html"), (moves, "moves.html"), (split, "split.html"), (saved, "saved.html"), (typing, "types.html"), (steps, "steps.html"), (styled, "styled.html"), (extras, "extras.html")]
 
 async def main():
     chosen = [g for g in GROUPS if not sys.argv[1:] or g[0].__name__ in sys.argv[1:]]

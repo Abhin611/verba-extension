@@ -1,10 +1,11 @@
 """Loads the extension in Chromium and drives it with typed commands against local test pages."""
-import asyncio, functools, http.server, pathlib, tempfile, threading, time
+import asyncio, functools, http.server, os, pathlib, tempfile, threading, time
 from playwright.async_api import async_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent
 EXT = str(ROOT.parent / "extension")
 PORT = 8765
+BROWSER = os.environ.get("VERBA_BROWSER")  # an installed browser to use instead of Playwright's Chromium
 
 def serve():
     class Pages(http.server.SimpleHTTPRequestHandler):
@@ -21,7 +22,7 @@ async def main():
     serve()
     async with async_playwright() as p:
         ctx = await p.chromium.launch_persistent_context(
-            tempfile.mkdtemp(), channel="chromium", headless=True,
+            tempfile.mkdtemp(), headless=True, **({"executable_path": BROWSER} if BROWSER else {"channel": "chromium"}),
             args=[f"--disable-extensions-except={EXT}", f"--load-extension={EXT}"])
         sw = ctx.service_workers[0] if ctx.service_workers else await ctx.wait_for_event("serviceworker")
         base = sw.url.rsplit("/", 1)[0]
@@ -80,6 +81,7 @@ async def main():
         await web.goto(f"http://127.0.0.1:{PORT}/index.html")
 
         async def say(cmd, expect, timeout=15000):
+            await va.evaluate("document.getElementById('stop').click()")  # VERBA ignores unclear words while it is talking
             await va.evaluate("document.getElementById('log').replaceChildren()"); before = 0
             await web.bring_to_front()
             await va.evaluate("""c => { const i = document.getElementById('text'); i.value = c;

@@ -9,6 +9,7 @@ import { reading } from '../skills/reading.js';
 import { clicking } from '../skills/clicking.js';
 import { websites } from '../skills/websites.js';
 import { finding } from '../skills/finding.js';
+import { boxes } from '../skills/boxes.js';
 import { forms } from '../skills/forms.js';
 import { private_fill } from '../skills/private-fill.js';
 import { login } from '../skills/login.js';
@@ -31,7 +32,8 @@ export function createAssistant({ say, askUnlock, online = () => false, sleep = 
   const KEEPS = ['help', 'rate', 'thanks', 'hello', 'chat_scroll', 'scroll', 'zoom', 'window', 'media', 'setup_speech'];
   // Order matters: finding needs the web search that websites provides.
   const act = {};
-  for (const skill of [clicking, websites, browsing, reading, finding, forms, private_fill, login, codes, talking, tabs_by_name]) Object.assign(act, skill(ctx));
+  for (const skill of [clicking, websites, browsing, reading, finding, forms, boxes, private_fill, login, codes, talking, tabs_by_name]) Object.assign(act, skill(ctx));
+  ctx.unknown = c => act.unknown(c); // for commands that turn out to mean something else
 
   // "quiet" marks words heard while VERBA was talking, which may be its own echo.
   async function handle(text, { quiet = false } = {}) {
@@ -39,6 +41,7 @@ export function createAssistant({ say, askUnlock, online = () => false, sleep = 
       let cmd = { ...parse(text), quiet };
       const p = dialogue.pending;
       if (p?.kind === 'form') {
+        if (cmd.intent === 'undo') return await act.undo(cmd);
         // Asking for saved details ends the questions; everything else is an answer.
         if (!['fill', 'lock'].includes(cmd.intent)) return await p.answer(text);
         dialogue.clear();

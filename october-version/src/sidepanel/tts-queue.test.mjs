@@ -62,7 +62,7 @@ async function runTests() {
   assert.equal(queue.isSpeaking, true, "Queue should be speaking");
 
   // Wait for all 3 to finish
-  await new Promise((r) => setTimeout(r, 70));
+  for (let waited = 0; queue.isSpeaking && waited < 2000; waited += 10) await new Promise((r) => setTimeout(r, 10));
 
   assert.deepEqual(
     synth.spokenUtterances,

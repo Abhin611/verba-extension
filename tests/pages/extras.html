@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Library card (test)</title>
+<main><h1>Library card</h1>
+<h2>Fees</h2><p>A new card costs one hundred rupees for each year of membership.</p><h3>Discounts</h3><p>People above sixty years of age pay only half of the normal fee.</p>
+<h2>Opening hours</h2><p>The library is open from nine in the morning until six in the evening.</p>
+<form id="f" onsubmit="event.preventDefault(); document.getElementById('done').textContent='sent'">
+<label>Full name <input id="n"></label>
+<label>City <input id="c" value="Kochi"></label>
+<label><input type="checkbox" id="t"> I agree to the terms</label>
+<label><input type="checkbox" id="w" checked> Send me the newsletter</label>
+<label>Photo <input type="file" id="p"></label>
+<button>Apply for card</button></form><p id="done"></p></main>
+<script>addEventListener('beforeprint', () => (document.title = 'printing'));</script>

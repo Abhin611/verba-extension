@@ -66,5 +66,5 @@
     .filter(l => l.label && l.href.startsWith('http'));
   Object.assign(V, { elements });
   Object.assign(V.actions, { elements, fields, links, badges: m => badges(m.show), where: () => location.href,
-    headings: () => [...document.querySelectorAll('h1, h2, h3')].filter(visible).map(text).filter(Boolean).slice(0, 12) });
+    headings: m => [...document.querySelectorAll(m.all ? 'h1, h2, h3, h4' : 'h1, h2, h3')].filter(visible).map(text).filter(Boolean).slice(0, m.all ? 200 : 12) });
 })();

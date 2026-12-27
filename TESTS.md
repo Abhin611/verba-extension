@@ -1,4 +1,4 @@
-# VERBA test script (version 0.10)
+# VERBA test script (version 0.11)
 
 **Next session:** first section J (retest of what failed), then E to I, which have not been run yet.
 A to D were run once on 27 December (C7 still open).
@@ -8,7 +8,7 @@ About 40 minutes. Do A first. The rest can be done in any order.
 
 For each test, mark Pass or Fail. For a Fail, note: what you said, what appeared as your words in VERBA's window, what VERBA answered, and the website. The second item shows whether it misheard or misunderstood.
 
-To use the practice pages, run this in the `verba` folder and keep it running:
+To use the practice pages, run this in the project folder and keep it running:
 `python -m http.server 8000 -d tests/pages`
 
 ## A. Setup
@@ -147,3 +147,17 @@ Use a made-up phrase of four or more everyday words.
 | K10 | A long PDF: "what is on this page" | A short summary in plain sentences |
 | K11 | Praise or greet VERBA in your own words | A friendly reply, no action |
 | K12 | Interrupt with "stop", with headphones and without | Note how often each works |
+
+## L. Commands brought back from the October version (http://localhost:8000/extras.html)
+| # | Do / say | Expected |
+|---|---|---|
+| L1 | "type Asha into full name" | The box is filled and gets a green line |
+| L2 | "undo" | The box is empty again and the line is gone |
+| L3 | "tick I agree to the terms", "untick newsletter" | Each box changes |
+| L4 | "clear the city box", then "undo" | Emptied, then Kochi is back |
+| L5 | "read the fees section" | Reads the fees and discounts, not the opening hours |
+| L6 | "find opening on this page" | Reads the words around it |
+| L7 | "upload my photo" | Takes you to the file box; you choose the file |
+| L8 | "print this page", "bookmark this page", "zoom in", "reset zoom" | Each works |
+| L9 | "submit the form" | Asks first |
+| L10 | "reset the form" | Asks first, then empties it |
