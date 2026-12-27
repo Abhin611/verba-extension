@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "VERBA: Voice Browser Assistant",
+  "version": "0.10.0",
+  "description": "Browse, read and fill forms by voice. Saved details stay encrypted on this computer.",
+  "minimum_chrome_version": "139",
+  "permissions": ["tabs", "scripting", "storage", "tts"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Open VERBA" },
+  "options_page": "ui/options/options.html",
+  "commands": {
+    "open-verba": { "suggested_key": { "default": "Alt+Shift+V" }, "description": "Open VERBA" }
+  }
+}

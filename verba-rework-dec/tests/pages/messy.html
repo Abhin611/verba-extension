@@ -1,0 +1,14 @@
+<!doctype html><title>Messy portal (test)</title>
+<style>.menu ul{display:none}.go{cursor:pointer;background:#eee;padding:8px;width:200px}</style>
+<nav class="menu">Bills<ul><li><a href="water.html">Water bill payment</a></li></ul></nav>
+<a href="services.html">All services</a>
+<div id="host"></div><div class="go" onclick="out.textContent='div'">Track my application</div><p id="out"></p>
+<table><tr><td>Applicant name</td><td><input id="n"></td></tr><tr><td>Mobile number</td><td><input id="m"></td></tr></table>
+<label>State <select id="st"><option value="">Select</option><option>Goa</option><option>Kerala</option></select></label>
+<fieldset><legend>Gender</legend><label><input type="radio" name="g" id="m1">Male</label><label><input type="radio" name="g" id="f">Female</label></fieldset>
+<label><input type="checkbox" id="ag">I agree to the terms</label>
+<label>OTP <input id="otp"></label>
+<iframe src="frame.html" width="300" height="80"></iframe>
+<iframe src="http://localhost:8765/frame.html" width="300" height="80"></iframe>
+<script>host.attachShadow({mode:'open'}).innerHTML='<button>Show offers</button>';
+host.shadowRoot.querySelector('button').onclick=()=>out.textContent='shadow';</script>

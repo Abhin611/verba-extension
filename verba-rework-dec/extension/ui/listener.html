@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>VERBA</title><link rel="stylesheet" href="ui.css"></head>
+<body>
+<h1>VERBA</h1>
+<p id="offline" role="alert" hidden>No internet connection</p>
+<button id="mic" aria-pressed="false">Start listening</button>
+<div class="row"><button id="stop">Stop VERBA speaking (Esc)</button></div>
+<p id="state" role="status">Press the button, or the space bar.</p>
+<ul id="log" aria-live="polite"></ul>
+<ol id="choices" aria-label="Options" hidden></ol>
+<form id="typed"><input id="text" placeholder="Or type a command" aria-label="Type a command" autocomplete="off"></form>
+<form id="unlock" hidden><label for="pass">Passphrase to unlock saved details</label><input id="pass" type="password" autocomplete="off">
+  <div class="row"><button>Unlock</button><button type="button" id="usekey" hidden>Use device PIN, face or fingerprint</button><button type="button" id="nounlock">Cancel</button></div></form>
+<div class="row"><button id="details">My saved details</button><button id="setup">Set up offline speech</button><button id="smart">Set up smarter understanding</button></div>
+<small id="smartstate"></small>
+<label><input type="checkbox" id="echo" style="width:auto" checked> Remove the computer's own sound (untick if VERBA stops hearing you)</label>
+<label><input type="checkbox" id="online" style="width:auto"> Demo only: online speech</label>
+<small>Sends everything you say to Google. Do not speak private details with this on.</small>
+<script type="module" src="listener.js"></script>
+</body></html>
