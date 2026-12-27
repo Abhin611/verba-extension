@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><title>Pay a person (test)</title><main><h1>Send money</h1><form id="f"></form><p id="done"></p></main><script>
+const f=document.getElementById('f');f.onsubmit=e=>{e.preventDefault();done.textContent='Paid with '+[...document.querySelectorAll('.d')].map(x=>x.value).join('')};
+f.innerHTML='<label>Pay to <input id=to></label><label>Amount in rupees <input type=number id=amt></label><fieldset><legend>Pay from</legend><label><input type=radio name=acc>Savings account</label><label><input type=radio name=acc>UPI</label></fieldset><button type=button id=go>Continue</button>';
+go.onclick=()=>{const w=to.value,a=amt.value;f.innerHTML=`<div><p>Paying ₹${a} to ${w}.</p><p>Enter the OTP sent to your phone</p><div>${'<input class=d maxlength=1 inputmode=numeric>'.repeat(6)}</div></div><label>UPI PIN <input id=pin type=password></label><button>Pay now</button>`;
+const d=[...document.querySelectorAll('.d')];d.forEach((x,i)=>x.oninput=()=>x.value&&d[i+1]?.focus())}</script>

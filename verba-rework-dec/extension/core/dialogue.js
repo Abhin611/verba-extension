@@ -29,7 +29,7 @@ export function createDialogue(speak, show = () => {}) {
       present('Here are more.');
     },
     // A confirmation is valid only while the same page is still showing.
-    async confirm(question, run, word = 'yes') {
+    async confirm(question, run, word = 'yes', shown = question) {
       const tab = await activeTab();
       show([]);
       pending = { kind: 'confirm', word, run: async () => {
@@ -37,7 +37,7 @@ export function createDialogue(speak, show = () => {}) {
         if (now.id !== tab.id || now.url !== tab.url) return speak('The page changed, so I did not do that.');
         await run(now);
       } };
-      speak(question);
+      speak(question, shown);
     },
   };
 }

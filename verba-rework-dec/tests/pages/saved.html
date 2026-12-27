@@ -1,0 +1,6 @@
+<!doctype html><title>Boxes that need care (test)</title><main>
+<label>Full name <input id="n"></label><label>Name of father <input id="f"></label>
+<label>Date of birth <input id="d" value="27 Dec 2026" onblur="this.value='27 Dec 2026'"></label>
+<label for="c">State</label><span id="chosen"></span><input id="c" role="combobox" aria-autocomplete="list"><div id="list" role="listbox" hidden></div>
+<script>c.oninput=()=>setTimeout(()=>{list.hidden=false;list.innerHTML=['Kerala','Karnataka'].filter(s=>s.startsWith(c.value)).map(s=>'<div role="option">'+s+'</div>').join('');
+list.querySelectorAll('div').forEach(o=>o.onclick=()=>{chosen.textContent=o.textContent;c.value='';list.hidden=true})},60)</script></main>

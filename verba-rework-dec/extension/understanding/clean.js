@@ -15,7 +15,7 @@ export function clean(text) {
   const filler = /^(no |not that |that's not what i meant |this is not what i meant |what i meant (is |was )?(that )?|i meant |actually |instead |so |then |now |also |and |uh+ |um+ |hmm+ |er+ |like |well |say help to hear examples )/i;
   let before;
   do { before = t; t = t.replace(filler, '').replace(lead, ''); } while (t !== before);
-  t = t.replace(/\b([a-z]+)( \1\b)+/gi, '$1'); // "scroll scroll up"
+  t = t.replace(/\b(?!(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\b)([a-z]+)( \1\b)+/gi, '$1'); // "scroll scroll up", but not "four four"
   return t.replace(/\b(tax|return) filling\b/gi, '$1 filing').replace(/\s+(please|for me|thank you|thanks)$/i, '').trim();
 }
 

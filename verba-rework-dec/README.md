@@ -49,7 +49,9 @@ To open VERBA with the computer, add Chrome to the system's startup apps. Alt+Sh
 - Speaking over VERBA can be missed, because it filters out its own voice by comparing words. Headphones help.
 - A password said aloud can be overheard or misheard. "log me in" with a saved log in is safer.
 - DigiLocker is not connected.
-- PDF forms, file uploads, CAPTCHAs. OTPs are typed by hand.
+- PDF forms, file uploads, CAPTCHAs. UPI PINs, passwords in forms and CVVs are typed by hand.
+- A one-time code (OTP) can be spoken, or read from an open Gmail or Google Messages tab when asked. Reading has only been tested on a copy of the Gmail page, not a real inbox. A code said aloud can be overheard.
+- VERBA works in the browser only. It cannot control phone apps such as Google Pay, or read phone notifications.
 - Frames from another site are not filled. Numbered labels cover the main page only.
 - Pages drawn as images or canvas, and menus built only when pressed, may be missed.
 - Real speech, DuckDuckGo results, YouTube and real government or bank sites have not been tested.
@@ -58,4 +60,5 @@ To open VERBA with the computer, add Chrome to the system's startup apps. Alt+Sh
 `CODE_GUIDE.md` explains each file. `TESTS.md` is the manual test script.
 
 `node --test tests/unit.test.mjs` and `python3 tests/e2e.py` (needs Playwright with Chromium).
+`python3 tests/p3.py` checks form filling. To use an installed browser there, set `VERBA_BROWSER` to its path.
 Use made-up data only until the security has been reviewed.

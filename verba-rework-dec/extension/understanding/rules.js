@@ -1,10 +1,16 @@
 // The command list: each rule maps a way of saying something to an intent. Add new phrases here.
 import { toNumber, asNumber } from './clean.js';
+import { codeFrom } from '../details/codes.js';
 
 const SEARCHABLE = '(youtube|pinterest|amazon|flipkart|wikipedia|this (?:site|page|website))';
 const siteArg = s => (/^this/i.test(s) ? '' : s.toLowerCase());
 
 const R = (re, intent, args = () => ({})) => ({ re, intent, args });
+
+// A one-time code by its usual names. "PIN code" and "promo code" are not among them.
+const CODE = '(?:otp|o t p|one[- ]?time (?:password|passcode|pin|code)|(?:(?:verification|confirmation|activation|sms|authentication|login) )?code)';
+const INBOX = '(gmail|g mail|e-?mails?|mail|inbox|(?:text )?messages?|sms|texts?|phone|notifications?)';
+const inboxArg = s => (/mail|inbox/i.test(s) ? 'gmail' : /message|sms|text/i.test(s) ? 'messages' : '');
 
 export const RULES = [
   R(/^(stop|wait|quiet|be quiet|silence|shut up|enough|stop talking|stop speaking|stop reading)$/i, 'stop'),
@@ -62,6 +68,11 @@ export const RULES = [
   R(/^(read|summari[sz]e|describe|explain)( me| out)?( this| the)?( page| website)?$|^what('s| is) (on )?(this|the) page( about)?$|^what is this page about$/i, 'summarise'),
   R(/^(read more|continue( reading)?|keep reading|tell me more)$/i, 'read_more'),
   R(/^(?!take me|go to|find).*\b(summary|summari[sz]e)\b|^(tell|describe|read|explain)\b.*\b(this|the) (web ?)?page\b|^what\b.*\b(this|the) (web ?)?page\b|^where am i$/i, 'summarise'),
+  R(new RegExp(`^(?:get|read|find|fetch|take|copy|use|enter|check)(?: me)?(?: the| my)? ${CODE} (?:from|in|on)(?: the| my)? ${INBOX}$`, 'i'), 'mail_code', m => ({ from: inboxArg(m[1]) })),
+  R(new RegExp(`^(?:check|look in|read)(?: the| my)? ${INBOX} for (?:the |a |my )?${CODE}$`, 'i'), 'mail_code', m => ({ from: inboxArg(m[1]) })),
+  R(new RegExp(`^(?:the |my )?${CODE}(?: is| was)? (.+)$`, 'i'), 'code', m => (codeFrom(m[1]) ? { said: m[1] } : null)),
+  R(new RegExp(`^(?:enter|type|fill|put|write|use)(?: in)?(?: the| my)? ${CODE}(?:(?: as| is)? (.+))?$`, 'i'), 'code', m => (!m[1] || codeFrom(m[1]) ? { said: m[1] || '' } : null)),
+  R(new RegExp(`^(?:enter|type|fill|put|write|use)(?: in)? (.+?) (?:in|into|as|for)(?: the| my)? ${CODE}(?: box| field)?$`, 'i'), 'code', m => (codeFrom(m[1]) ? { said: m[1] } : null)),
   R(/^(log ?in|sign ?in) (for )?me$|^(log|sign) me ?in$|^fill my (login|password)( details)?$/i, 'login'),
   R(/^(?:enter|ender|type|fill|use|put)(?: in)? (?:the |my )?(?:email|e-mail|username|user name|email id)(?: address)? (?:as |is )?(.+?) (?:and )?(?:the |my )?password (?:as |is )?(.+)$/i,
     'credentials', m => ({ email: m[1], password: m[2] })),

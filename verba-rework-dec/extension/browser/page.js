@@ -2,7 +2,7 @@
 import { activeTab } from './tabs.js';
 import { hostOf } from '../data/sites.js';
 
-const SCRIPTS = ['page/dom.js', 'page/covered.js', 'page/elements.js', 'page/search.js', 'page/reading.js', 'page/actions.js', 'page/router.js'];
+const SCRIPTS = ['page/dom.js', 'page/covered.js', 'page/dates.js', 'page/elements.js', 'page/search.js', 'page/reading.js', 'page/inbox.js', 'page/actions.js', 'page/router.js'];
 const LISTS = ['elements', 'fields', 'links', 'headings', 'videos'];
 const SLOW = ['elements', 'fields', 'videos', 'results']; // worth a second look if empty
 
@@ -16,15 +16,24 @@ async function once(action, data, tab) {
   const frames = await inject(tab.id, true).catch(() => inject(tab.id, false));
   const send = (frameId, extra) => within(4000, chrome.tabs.sendMessage(tab.id, { action, ...data, ...extra }, { frameId })).catch(() => null);
   const split = id => String(id).split(':');
-  if (['click', 'check', 'focus'].includes(action)) {
+  if (['click', 'check', 'focus', 'about'].includes(action)) {
     const [frame, id] = split(data.id);
     return send(Number(frame), { id });
   }
   if (action === 'fill') {
     const out = [];
     for (const item of data.items) {
-      const [frame, id] = split(item.id);
-      out.push((await send(Number(frame), { items: [{ id, value: item.value }] }))?.[0] ?? false);
+      const [frame, id] = split(item.id), one = { items: [{ id, value: item.value }] };
+      let ok = (await send(Number(frame), one))?.[0] ?? false;
+      if (ok) {
+        // Some sites put their own value back, or open a list to choose from, just after typing.
+        await new Promise(r => setTimeout(r, 300));
+        ok = (await within(4000, chrome.tabs.sendMessage(tab.id, { action: 'settle', ...one }, { frameId: Number(frame) })).catch(() => null))?.[0] ?? false;
+      }
+      // Date boxes that want another style, or only take a day chosen in their calendar.
+      if (!ok && /^\d{2}\/\d{2}\/\d{4}$/.test(item.value))
+        ok = await within(12000, chrome.tabs.sendMessage(tab.id, { action: 'date', id, value: item.value }, { frameId: Number(frame) })).catch(() => false) || false;
+      out.push(ok);
     }
     return out;
   }

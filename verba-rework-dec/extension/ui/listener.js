@@ -12,7 +12,7 @@ import { parse } from '../understanding/parse.js';
 
 const $ = id => document.getElementById(id);
 const line = createTranscript($('log'));
-const tell = m => { line(m, 'verba'); say(m); };
+const tell = (m, shown = m) => { line(shown, 'verba'); say(m); };
 const unlockPanel = createUnlockPanel({ tell });
 
 let asleep = false;
@@ -47,7 +47,7 @@ function command(text, quiet = false) {
   const stop = /^(stop|wait|quiet|stop talking|stop speaking|stop reading)\.?$/i.test(text) || (recentSpeech().length > 0 && endsInStop(text));
   if (parse(text).intent !== 'chat_scroll') chatAt = null;
   const secret = !stop && unlockPanel.listening();
-  line(secret ? '(passphrase)' : text, 'you'); // a spoken passphrase is never written down
+  line(secret ? '(passphrase)' : assistant.hides(text) ? '(code)' : text, 'you'); // a spoken passphrase is never written down
   quiet ||= isSpeaking();
   hush(); // a new command interrupts whatever VERBA was saying
   if (secret) { unlockPanel.hear(text); return; }

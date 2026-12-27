@@ -29,8 +29,9 @@ export function private_fill(ctx) {
       const items = matches.map(m => ({ id: m.id, value: forField(entry.data[m.key], m.inputType) }));
       const ok = await page('fill', { items }, now);
       const done = matches.filter((_, i) => ok[i]);
+      const missed = matches.filter((_, i) => !ok[i]).map(m => SCHEMA[entry.type][m.key][0].replace(/ \(.*/, ''));
       const account = done.find(m => m.key === 'account');
-      speak(`Filled ${done.length} of ${matches.length} fields.${account ? ' Account number ' + mask('account', entry.data.account) + '.' : ''} Please check them. Nothing has been submitted.${open.limited ? ' Only name and address are filled by spoken unlock.' : ''}`);
+      speak(`Filled ${done.length} of ${matches.length} fields.${missed.length ? ` I could not fill ${missed.join(', ')}.` : ''}${account ? ' Account number ' + mask('account', entry.data.account) + '.' : ''} Please check them. Nothing has been submitted.${open.limited ? ' Only name and address are filled by spoken unlock.' : ''}`);
     };
     if (vault.siteAllowed(entry, host))
       return dialogue.confirm(`Fill ${names} on ${host} using ${entry.name}? Say yes or no.`, run);

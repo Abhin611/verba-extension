@@ -232,3 +232,41 @@ test('tabs, numbers, drop-downs, saved details and stop', () => {
   assert.equal(readBack('26 September 2005'), '26 September 2005');
   assert.equal(readBack('05/09/1951'), '5 september 1951');
 });
+
+// P3: page scanning, field matching and filling.
+import { spokenValue } from '../extension/details/questions.js';
+const keyFor = (label, extra = {}) => matchFields('personal', [{ id: 1, label, inputType: 'text', ...extra }])[0]?.key;
+test('saved details never go into boxes about somebody or something else', () => {
+  for (const label of ['Name of father', 'Name of nominee', 'Nominee mobile number', 'Spouse date of birth', "Mother's first name",
+    'IP address', 'Company address', 'Name of the institution', 'PAN of deductor', 'State of birth', 'Emergency contact number'])
+    assert.equal(keyFor(label), undefined, label);
+  assert.equal(keyFor('Full name', { question: "Father's details" }), undefined, 'the group heading counts too');
+  assert.equal(keyFor('Name', { name: 'fatherName' }), undefined, 'the box name counts too');
+});
+test('the person\'s own boxes still match', () => {
+  const own = { 'Name': 'fullName', 'Name of applicant': 'fullName', 'Name as per PAN': 'fullName', 'Full name (as on Aadhaar)': 'fullName',
+    'Date of birth as per Aadhaar': 'dob', 'PAN': 'pan', 'Mobile No.': 'phone', 'Residential Address Line 2': 'address', 'State': 'state' };
+  for (const [label, key] of Object.entries(own)) assert.equal(keyFor(label), key, label);
+});
+test('one-time and security codes are secret under any common name', () => {
+  for (const label of ['Verification code', 'Enter the 6-digit code', 'Security code', 'Card security code', 'Authentication code', 'Code sent to your mobile', 'Passphrase'])
+    assert.ok(forbidden({ label }), label);
+  assert.ok(forbidden({ label: 'Code', name: 'verificationCode' }));
+  assert.ok(forbidden({ label: 'Code', placeholder: 'Enter OTP' }));
+  for (const label of ['PIN code', 'Enter 6-digit PIN code', 'Postal code', 'IFSC code', 'Country code', 'Promo code', 'Social security number'])
+    assert.ok(!forbidden({ label }), label);
+});
+test('spoken numbers become digits in a number box', () => {
+  const q = { label: 'Age', type: 'number' };
+  for (const [said, want] of [['twenty', '20'], ['sixty five', '65'], ['two lakh fifty thousand', '250000'], ['one hundred and five', '105'], ['1,200', '1200'], ['nine eight seven', '987'], ['42', '42']])
+    assert.equal(spokenValue(said, q), want, said);
+  assert.equal(spokenValue('not sure', q), null);
+});
+// Found on real websites, 27 December.
+test('boxes met on real websites', () => {
+  assert.equal(keyFor('name@example.com', { name: 'userEmail' }), 'email', 'demoqa: an example address is not a name');
+  assert.equal(keyFor('What are the details?', { name: 'contact[textdetails]', inputType: 'textarea' }), undefined, 'gov.uk: "contact" alone is not a phone');
+  assert.equal(keyFor('Contact number'), 'phone');
+  assert.equal(keyFor('Telephone:'), 'phone');
+  assert.equal(keyFor('Customer name:'), 'fullName');
+});

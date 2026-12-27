@@ -1,5 +1,5 @@
 // Matches a page's form fields to saved details, and formats values for them.
-import { SCHEMA, forbidden, norm } from './schema.js';
+import { SCHEMA, forbidden, aboutOthers, norm } from './schema.js';
 
 // Returns [{id, key, label}] for fields this entry type can fill.
 export function matchFields(type, fields) {
@@ -8,11 +8,12 @@ export function matchFields(type, fields) {
   const order = type === 'bank' ? ['holder', 'ifsc', 'account', 'bankName', 'branch']
     : ['firstName', 'lastName', 'email', 'pincode', 'dob', 'phone', 'passportExpiry', 'licenceExpiry', 'aadhaar', 'passport', 'voterId', 'licence', 'pan', 'city', 'state', 'address', 'fullName'];
   for (const f of fields) {
-    if (forbidden(f) || ['hidden', 'file', 'checkbox', 'radio', 'submit', 'button'].includes(f.inputType)) continue;
+    if (forbidden(f) || aboutOthers(f) || ['hidden', 'file', 'checkbox', 'radio', 'submit', 'button'].includes(f.inputType)) continue;
     // The visible label decides; name and autocomplete are fallbacks.
     let key;
     for (const source of [f.label, f.autocomplete, f.name, f.placeholder]) {
-      const text = norm(source);
+      // "Name as per PAN" asks for the name, not the PAN.
+      const text = norm(source).replace(/\(?\bas (per|on|in|mentioned|printed|given)\b.*$/, '').trim();
       if (text) key = order.find(k => SCHEMA[type][k][1].test(text));
       if (key) break;
     }

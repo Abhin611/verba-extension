@@ -19,7 +19,7 @@ const CUES = {
 };
 // Words taken from the person (a site, a search, a field) must really have been said.
 const SLOTS = ['name', 'query', 'topic', 'text', 'field'];
-const PRIVATE = /password|passcode|passphrase|\botp\b|\bcvv\b|\bpin\b|\d[\d\s-]{5,}/i;
+const PRIVATE = /password|passcode|passphrase|\botp\b|\bone[- ]?time\b|\bcode (is|was)\b|verification code|\bcvv\b|\bpin\b|\d[\d\s-]{5,}/i;
 
 const words = s => String(s).toLowerCase().match(/[a-z0-9]+/g) || [];
 // Single words such as "uh" or "it" are noise, not requests.

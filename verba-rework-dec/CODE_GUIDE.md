@@ -64,6 +64,7 @@ All paths are inside `extension/`.
 | skills/forms.js | Guided form filling and typing |
 | skills/private-fill.js | Filling saved personal and bank details, and lock |
 | skills/login.js | Saved or dictated log ins |
+| skills/codes.js | One-time codes: spoken, or from an open Gmail or Google Messages tab |
 | skills/tabs-by-name.js | Closes or switches to any open website by name |
 | skills/talking.js | Stop, rest, wake, help, repeat, yes, no, speed |
 
@@ -80,6 +81,8 @@ All paths are inside `extension/`.
 | page/dom.js | Basic tools: what is visible, what a field is called |
 | page/covered.js | Checks that a press would really reach a button |
 | page/elements.js | Lists buttons, links, fields and headings; number labels |
+| page/dates.js | Writes a date the way a box wants it, or picks it in the site's calendar |
+| page/inbox.js | Reads the newest messages in Gmail or Google Messages, only when a code is asked for |
 | page/search.js | Finds the search box, search results and videos |
 | page/reading.js | Picks the main text for a summary |
 | page/actions.js | Clicks, types, ticks, scrolls, closes pop-ups |
@@ -89,6 +92,7 @@ All paths are inside `extension/`.
 | File | Purpose |
 |---|---|
 | details/schema.js | What can be saved, and what is never stored (OTP, CVV, PIN) |
+| details/codes.js | Tells one-time code boxes from PINs and CVVs; finds the code in a message |
 | details/field-matching.js | Matches saved details to a form's boxes; masks numbers |
 | details/login-fields.js | Finds log in boxes; turns "name at gmail dot com" into an address |
 | details/questions.js | Turns a form into spoken questions |
@@ -112,5 +116,7 @@ All paths are inside `extension/`.
 | File | Purpose |
 |---|---|
 | tests/unit.test.mjs | Checks the logic on its own |
+| tests/codes.test.mjs | Checks one-time codes, dates and times |
 | tests/e2e.py | Runs the extension in a real browser against the practice pages |
+| tests/p3.py | Filling checks: kinds of boxes, forms in steps, boxes drawn by the site, saved details, dates, one-time codes, a practice payment |
 | tests/pages/ | Practice web pages |

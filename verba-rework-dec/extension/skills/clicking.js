@@ -21,7 +21,9 @@ export function clicking(ctx) {
       await page('fill', { items: [{ id: `${el.id.split(':')[0]}:${result.id}`, value: o }] }, tab);
       speak(`Chose ${o}.`);
     });
-    speak(REFUSED[result] || message);
+    if (REFUSED[result]) return speak(REFUSED[result]);
+    // In a form with steps, this press may have brought up the next questions.
+    if (!await ctx.moreQuestions(message, tab)) speak(message);
   }
   async function click(el) {
     if (el.submits || RISKY.test(el.label)) {

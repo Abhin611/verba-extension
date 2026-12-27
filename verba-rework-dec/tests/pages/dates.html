@@ -1,0 +1,16 @@
+<!doctype html><title>Dates (test)</title><style>.ui-datepicker{border:1px solid}.hid{position:absolute;opacity:0;width:1px;height:1px}</style><main>
+<p>Joined on</p><div><div><div><div><input id="joinInput" value="28 Dec 2026"><div id="joincal" class="react-datepicker" hidden><select><option>May</select><select><option>2026</select><table><tr><td>1<td>2<td>3<td>4<td>5<td>6<td>7<td>8<td>9<td>10<td>11<td>12<td>13<td>14<td>15<td>16<td>17<td>18<td>19<td>20<td>21<td>22<td>23<td>24<td>25<td>26<td>27<td>28<td>29<td>30<td>31</table></div></div></div></div></div>
+<label>Date of birth <input id="ro" readonly placeholder="DD/MM/YYYY"></label><div id="cal"></div>
+<label>Travel date <input id="tr" readonly></label><div id="cal2"></div>
+<label>Start date <input id="us" placeholder="MM/DD/YYYY"></label>
+<label>Appointment <input id="tm" type="time"></label>
+<div>Gender <input class="hid" type="radio" id="g1" name="g"><label for="g1">Male</label> <input class="hid" type="radio" id="g2" name="g"><label for="g2">Female</label></div>
+<a class="menu" style="cursor:pointer" onclick="said.textContent='menu open'">Contact Us</a><p id="said"></p></main><script>
+const M=['January','February','March','April','May','June','July','August','September','October','November','December'],two=n=>String(n).padStart(2,'0');
+joinInput.addEventListener('blur',()=>{if(!/^\d\d [A-Z][a-z]{2} \d{4}$/.test(joinInput.value))joinInput.value='28 Dec 2026'});
+joinInput.onfocus=()=>joincal.hidden=false;joinInput.onkeydown=e=>{if(e.key=='Escape'){joincal.hidden=true;if(!joinInput.again){joinInput.again=1;setTimeout(()=>joincal.hidden=false,50)}}};
+const days=(y,m)=>{let h='<table>';for(let i=0;i<35;i++){const d=i-2,last=new Date(y,m+1,0).getDate();if(i%7==0)h+='<tr>';h+=d<1?`<td class="other-month">${28+d}</td>`:d>last?`<td class="other-month">${d-last}</td>`:`<td><a href="#">${d}</a></td>`}return h+'</table>'};
+function pick(box,host,selects){let y=2026,m=11;const draw=()=>{host.innerHTML='<div class="ui-datepicker">'+(selects?`<select class=m>${M.map((n,i)=>`<option value=${i} ${i==m?'selected':''}>${n.slice(0,3)}`).join('')}</select><select class=y>${Array.from({length:21},(_,i)=>y-10+i).map(n=>`<option ${n==y?'selected':''}>${n}`).join('')}</select>`:`<button type=button aria-label="Previous month">&lt;</button><b>${M[m]} ${y}</b><button type=button aria-label="Next month">&gt;</button>`)+days(y,m)+'</div>';
+if(selects){host.querySelector('.m').onchange=e=>{m=+e.target.value;draw()};host.querySelector('.y').onchange=e=>{y=+e.target.value;draw()}}else{const b=host.querySelectorAll('button');b[0].onclick=()=>{if(--m<0){m=11;y--}draw()};b[1].onclick=()=>{if(++m>11){m=0;y++}draw()}}
+host.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();box.value=`${two(a.textContent)}/${two(m+1)}/${y}`;host.innerHTML=''})};box.onclick=draw}
+pick(ro,cal,true);pick(tr,cal2,false)</script>

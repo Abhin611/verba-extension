@@ -12,14 +12,17 @@ import { finding } from '../skills/finding.js';
 import { forms } from '../skills/forms.js';
 import { private_fill } from '../skills/private-fill.js';
 import { login } from '../skills/login.js';
+import { codes } from '../skills/codes.js';
+import { codeFrom } from '../details/codes.js';
 import { talking } from '../skills/talking.js';
 import { tabs_by_name } from '../skills/tabs-by-name.js';
 import { understand as interpret } from '../understanding/understand.js';
 
 export function createAssistant({ say, askUnlock, online = () => false, sleep = () => {}, wake = () => {},
   showChoices, scrollChat = () => {}, setupSpeech = async () => 'Press the set up button once.', note = () => {} }) {
-  let last = '';
-  const speak = m => { last = m; say(m); };
+  // "shown" is what goes on screen, when that must differ from what is spoken.
+  let last = '', lastShown = '';
+  const speak = (m, shown = m === last ? lastShown : m) => { last = m; lastShown = shown; say(m, shown); };
   const dialogue = createDialogue(speak, showChoices);
   const session = createSession({ speak, askUnlock, online });
   const ctx = { speak, page, dialogue, session, online, sleep, wake, scrollChat, setupSpeech, last: () => last };
@@ -28,7 +31,7 @@ export function createAssistant({ say, askUnlock, online = () => false, sleep = 
   const KEEPS = ['help', 'rate', 'thanks', 'hello', 'chat_scroll', 'scroll', 'zoom', 'window', 'media', 'setup_speech'];
   // Order matters: finding needs the web search that websites provides.
   const act = {};
-  for (const skill of [clicking, websites, browsing, reading, finding, forms, private_fill, login, talking, tabs_by_name]) Object.assign(act, skill(ctx));
+  for (const skill of [clicking, websites, browsing, reading, finding, forms, private_fill, login, codes, talking, tabs_by_name]) Object.assign(act, skill(ctx));
 
   // "quiet" marks words heard while VERBA was talking, which may be its own echo.
   async function handle(text, { quiet = false } = {}) {
@@ -39,6 +42,8 @@ export function createAssistant({ say, askUnlock, online = () => false, sleep = 
         // Asking for saved details ends the questions; everything else is an answer.
         if (!['fill', 'lock'].includes(cmd.intent)) return await p.answer(text);
         dialogue.clear();
+      } else if (p?.kind === 'code' && !['code', 'mail_code', 'no', 'stop', 'repeat'].includes(cmd.intent)) {
+        return await p.answer(text);
       } else if (p?.kind === 'choose') {
         if (cmd.intent === 'stop' && quiet) return; // only stop talking; the list stays
         if (cmd.intent === 'stop' || cmd.intent === 'no') return act[cmd.intent]();
@@ -50,6 +55,8 @@ export function createAssistant({ say, askUnlock, online = () => false, sleep = 
         // The model is not asked here: a wrong guess would throw the list away.
         if (cmd.intent === 'unknown') return quiet ? undefined : speak('I am still waiting. Say option one, two or three, more options, or cancel.');
         if (!KEEPS.includes(cmd.intent)) dialogue.clear();
+      } else if (p?.kind === 'code') {
+        if (cmd.intent !== 'repeat') dialogue.clear();
       } else if (p) {
         if (cmd.intent === 'stop' || cmd.intent === 'no') return act[cmd.intent]();
         dialogue.clear(); // one chance: anything but the exact word cancels
@@ -72,5 +79,11 @@ export function createAssistant({ say, askUnlock, online = () => false, sleep = 
     await act[meant.intent](meant);
     return true;
   };
-  return { handle };
+  // Is this sentence a one-time code? If so it is not written on screen.
+  function hides(text) {
+    if (parse(text).intent === 'code') return true;
+    const p = dialogue.pending;
+    return !!codeFrom(text) && (p?.kind !== 'form' || p.list[p.i]?.kind === 'code');
+  }
+  return { handle, hides };
 }

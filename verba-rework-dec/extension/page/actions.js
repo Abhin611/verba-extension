@@ -2,7 +2,7 @@
 (() => {
   const V = (globalThis.__verba ||= { actions: {} });
   if (V.ready) return;
-  const { visible, deep, byId, labelOf, setValue } = V;
+  const { visible, deep, byId, labelOf, setValue, kept } = V;
   // idOf gives a drop-down inside a wrapper its own handle.
 
   // Many sites scroll a panel inside the page, so fall back to the largest one.
@@ -37,6 +37,17 @@
     return boxes.some(visible) ? 'stuck' : 'closed';
   };
 
+  // Leaves the box as a person would. Chrome sends no "blur" while the VERBA window is in front, so it is sent here.
+  const leave = el => {
+    let told = false;
+    el.addEventListener('blur', () => (told = true), { once: true });
+    el.blur();
+    if (told) return;
+    el.dispatchEvent(new FocusEvent('blur'));
+    el.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+  };
+
+  V.leave = leave;
   Object.assign(V.actions, {
     close_popup: closePopup,
     check: m => { const el = byId(m.id); if (!el) return false; if (el.checked !== m.on) el.click(); return el.checked === m.on; },
@@ -51,7 +62,20 @@
       if (reach === 'ok') el.click();
       return reach;
     },
-    fill: m => m.items.map(i => { const el = byId(i.id); return !!el && setValue(el, i.value); }),
+    fill: m => m.items.map(i => { const el = byId(i.id); return !!el && setValue(el, V.asDate(el, i.value)); }),
+    // A moment after filling: picks the entry in a list the site drew itself, and checks that nothing was put back.
+    settle: m => Promise.all(m.items.map(async i => {
+      const el = byId(i.id);
+      if (!el) return false;
+      if (el.getAttribute('role') === 'combobox' && el.type !== 'search' && el !== V.searchBox()) {
+        const entry = deep('[role=option]').filter(visible).find(o => V.text(o).toLowerCase() === i.value.toLowerCase());
+        if (entry) { entry.click(); return true; }
+      }
+      if (el.tagName === 'SELECT') return el.value !== '';
+      leave(el);
+      await new Promise(r => setTimeout(r, 100));
+      return kept(el, V.asDate(el, i.value));
+    })),
     scroll: m => {
       const el = scroller();
       if (m.dir === 'top') el.scrollTop = 0;

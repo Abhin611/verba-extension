@@ -69,7 +69,10 @@ To use the practice pages, run this in the `verba` folder and keep it running:
 | F2 | "help me fill this form" | Asks the first question |
 | F3 | Answer "Asha Rao", then "yes" | Name is filled |
 | F4 | Try "skip", "previous", "repeat" | Each works |
-| F5 | At OTP | Refuses to take it by voice |
+| F5 | At OTP, say six digits, then "yes" | Reads them back, fills them after the yes, and the screen shows "(code)" |
+| F5a | On a page with an amount near the OTP | Names the amount and needs "confirm payment" |
+| F5b | At a UPI PIN or CVV box | Refuses to take it by voice |
+| F5c | With Gmail open and signed in in another tab: "get the code from Gmail" | Names the sender, reads the code, asks before filling |
 | F6 | "type Pune into city" (after "stop") | City is filled |
 | F7 | "click submit application" | Asks you to confirm first |
 
