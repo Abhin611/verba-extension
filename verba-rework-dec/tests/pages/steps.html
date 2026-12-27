@@ -1,0 +1,4 @@
+<!doctype html><title>Form in steps (test)</title><main><div id="one">
+<label>First name <input id="n" onchange="setTimeout(()=>{late.innerHTML='<label>Village <input id=v></label>'},50)"></label><div id="late"></div>
+<button type="button" onclick="one.remove();setTimeout(()=>{two.innerHTML='<label>City <input id=c></label><label>Verification code <input id=o></label>'},400)">Next step</button></div>
+<div id="two"></div><button type="button">Help</button></main>

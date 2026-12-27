@@ -1,0 +1,9 @@
+<!doctype html><title>Pinterest-like (test)</title>
+<div style="opacity:0"><p>Your birthdate also helps us provide more personalized recommendations and relevant ads. We won't share it.</p></div>
+<div aria-hidden="true"><p>Enter your birthday to continue and see many more ideas picked for you today.</p></div>
+<header><a href="#e">Explore</a> <input placeholder="Search for easy dinners" id="q"> <a href="#a">About</a> <a href="#b">Business</a>
+<button>Log in</button> <button>Sign up</button></header>
+<main><h1>Join Pinterest for free</h1><button onclick="document.getElementById('lf').hidden=false">I already have an account</button></main>
+<form id="lf" hidden><label>Email <input type="email" id="email"></label><label>Password <input type="password" id="pw"></label></form>
+<p id="out"></p>
+<script>q.addEventListener('keydown', e => { if (e.key === 'Enter') out.textContent = 'searched ' + q.value; });</script>

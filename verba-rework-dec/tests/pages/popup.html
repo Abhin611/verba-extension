@@ -1,0 +1,4 @@
+<!doctype html><title>Pop-up (test)</title><style>body{overflow:hidden;margin:0}#panel{height:80vh;overflow-y:auto}
+#box{position:fixed;top:20px;left:20px;background:#fff;border:2px solid;padding:20px}</style>
+<div id="panel"><button onclick="out.textContent='explored'">Explore</button><p id="out"></p><div style="height:3000px">content</div></div>
+<div id="box" role="dialog"><h2>Subscribe to our news</h2><button onclick="out.textContent='accepted'">Accept all</button><button aria-label="Close" onclick="box.hidden=true">×</button></div>
